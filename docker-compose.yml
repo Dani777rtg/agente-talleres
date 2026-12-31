@@ -28,7 +28,7 @@ services:
     volumes: [modelos:/home/app/.cache]
     depends_on:
       db: {condition: service_healthy}
-    mem_limit: 900m
+    mem_limit: ${APP_MEMORY:-900m}
     restart: unless-stopped
 
 volumes:
