@@ -8,13 +8,13 @@ from app import config
 log = logging.getLogger("telegram")
 
 
-def call(slug: str, method: str, timeout: float = 20, **payload):
+def call(slug: str, method: str, http_timeout: float = 20, **payload):
     token = config.bot_token(slug)
     if not token:
         return None
     try:
         data = httpx.post(f"https://api.telegram.org/bot{token}/{method}",
-                          json=payload, timeout=timeout).json()
+                          json=payload, timeout=http_timeout).json()
     except (httpx.HTTPError, ValueError) as error:
         log.warning("Telegram %s falló: %s", method, type(error).__name__)  # sin el token
         return None
