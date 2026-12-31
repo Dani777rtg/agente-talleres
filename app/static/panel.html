@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main class="wide">
+<form id="login" hidden>
+  <h1>Panel</h1>
+  <div class="row"><input id="user" placeholder="Usuario" autocomplete="username" aria-label="Usuario">
+  <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña">
+  <button class="primary">Entrar</button></div>
+  <p id="error" class="muted"></p>
+</form>
+<div id="app" hidden>
+  <header><h1 class="grow" id="title">Panel</h1><button id="logout">Salir</button></header>
+  <p id="link" class="muted"></p>
+  <h2>Conversaciones</h2>
+  <div class="scroll"><table><thead><tr><th>Taller</th><th>Cliente</th><th>Canal</th><th>Estado</th><th></th></tr></thead><tbody id="talks"></tbody></table></div>
+  <section id="detail" hidden>
+    <h2 id="detail-title"></h2>
+    <div id="log"></div>
+    <form id="reply" class="row"><input id="answer" maxlength="1000" placeholder="Responder como persona" aria-label="Respuesta"><button class="primary">Enviar</button><button type="button" id="back">Devolver al agente</button></form>
+  </section>
+  <h2>Citas</h2>
+  <div class="scroll"><table><thead><tr><th>Taller</th><th>Cuándo</th><th>Servicio</th><th>Cliente</th><th>Valor</th><th>Estado</th><th></th></tr></thead><tbody id="appointments"></tbody></table></div>
+</div>
+</main><script src="/static/panel.js"></script></body></html>

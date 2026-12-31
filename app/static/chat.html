@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat del taller</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main>
+<header><img id="logo" alt=""><h1 id="name" class="grow"></h1><a href="/">Talleres</a></header>
+<div id="log" aria-live="polite"></div>
+<div id="options" class="row"></div>
+<form id="form" class="row">
+  <input id="text" maxlength="1000" autocomplete="off" placeholder="Escribe tu mensaje" aria-label="Mensaje">
+  <button class="primary">Enviar</button>
+</form>
+<div class="row"><button id="human">Hablar con una persona</button><button id="verify-open">Verificar mi número</button></div>
+<div id="verify" hidden>
+  <p class="muted">Para ver o cancelar citas, el código llega al Telegram vinculado a tu número.</p>
+  <form id="phone-form" class="row"><input id="phone" inputmode="tel" placeholder="Celular" aria-label="Celular"><button>Enviar código</button></form>
+  <form id="code-form" class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código"><button>Confirmar</button></form>
+</div>
+</main><script src="/static/chat.js"></script></body></html>
