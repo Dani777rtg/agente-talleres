@@ -102,6 +102,7 @@ def migrate(reset: bool = False) -> None:
         if conn.execute("SELECT to_regclass('public.workshop')").fetchone()[0] is None:
             conn.execute((config.ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
             seed(conn)
+        conn.execute((config.ROOT / "db" / "grants.sql").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

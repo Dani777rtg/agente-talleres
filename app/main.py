@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app import config, db
 from app.channels import telegram_bot
 from app.migrate import migrate
-from app.web import chat, panel
+from app.web import chat, manage, panel
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)  # las URL de Telegram llevan el token
@@ -43,6 +43,7 @@ async def security_headers(request: Request, call_next):
 
 app.include_router(chat.router)
 app.include_router(panel.router)
+app.include_router(manage.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

@@ -21,5 +21,30 @@
   </section>
   <h2>Citas</h2>
   <div class="scroll"><table><thead><tr><th>Taller</th><th>Cuándo</th><th>Servicio</th><th>Cliente</th><th>Valor</th><th>Estado</th><th></th></tr></thead><tbody id="appointments"></tbody></table></div>
+
+  <h2>Administrar taller</h2>
+  <div class="row"><select id="shop" aria-label="Taller"></select></div>
+  <p id="saved" class="muted" role="status"></p>
+
+  <h2>Clientes</h2>
+  <form id="new-customer" class="row"><input name="name" placeholder="Nombre" required><input name="phone" placeholder="Celular" inputmode="tel" required><button class="primary">Crear cliente</button></form>
+  <div class="scroll"><table><thead><tr><th>Nombre</th><th>Celular</th><th>Visitas</th><th></th></tr></thead><tbody id="customers"></tbody></table></div>
+
+  <h2>Servicios y precios</h2>
+  <form id="new-service" class="row"><input name="name" placeholder="Servicio nuevo" required><input name="price_cop" type="number" min="0" placeholder="Precio" required><input name="duration_min" type="number" min="15" max="600" placeholder="Minutos" required><button class="primary">Agregar</button></form>
+  <div class="scroll"><table><thead><tr><th>Servicio</th><th>Precio</th><th>Minutos</th><th></th></tr></thead><tbody id="services"></tbody></table></div>
+
+  <h2>Horario</h2>
+  <div class="scroll"><table><tbody id="hours"></tbody></table></div>
+  <div class="row"><button id="save-hours" class="primary">Guardar horario</button></div>
+
+  <h2>Saludo y cliente frecuente</h2>
+  <form id="settings" class="row"><input name="greeting" aria-label="Saludo" required><label>Descuento % <input name="discount_percent" type="number" min="0" max="50" required></label><label>Desde visitas <input name="frequent_visits" type="number" min="1" max="100" required></label><button class="primary">Guardar</button></form>
+
+  <section id="accounts" hidden>
+    <h2>Usuarios del panel</h2>
+    <form id="new-user" class="row"><input name="username" placeholder="Usuario" autocomplete="off" required><input name="password" type="password" minlength="10" placeholder="Clave (mínimo 10)" autocomplete="new-password" required><select name="workshop_id" aria-label="Acceso"></select><button class="primary">Crear usuario</button></form>
+    <div class="scroll"><table><thead><tr><th>Usuario</th><th>Acceso</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+  </section>
 </div>
 </main><script src="/static/panel.js"></script></body></html>

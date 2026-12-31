@@ -20,6 +20,9 @@ Sin Docker (Python 3.12+ y PostgreSQL 16 corriendo):
 
 La base, los roles y los datos de ejemplo se crean solos al arrancar.
 
+Desde el panel se crean y editan clientes, servicios, precios, horarios, saludo y regla de cliente frecuente
+(el agente usa los cambios de inmediato). El personal solo toca su taller; solo el administrador crea y borra cuentas.
+
 Usuarios del panel en local: `admin` / `admin-demo-2026` (ve todo), `piston` / `piston-demo-2026`,
 `autopro` / `autopro-demo-2026`.
 
