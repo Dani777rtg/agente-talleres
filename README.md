@@ -90,3 +90,7 @@ El porqué de cada decisión está en [DECISIONES.md](DECISIONES.md).
 - El límite de peticiones vive en memoria (un solo proceso).
 - El filtro de precios solo revisa valores escritos con `$`.
 - Sin llamadas de voz. WhatsApp no está integrado; sería otro archivo en `app/channels`.
+
+## Informe de pruebas
+
+Casos, capturas, errores corregidos y carga con k6: [docs/Informe-de-pruebas.pdf](docs/Informe-de-pruebas.pdf).
