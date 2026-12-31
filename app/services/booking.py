@@ -117,7 +117,7 @@ def book(conn, *, customer_id: int, contact_name: str, service_id: int, start: d
            WHERE customer_id = %s AND status = 'confirmed' AND lower(period) > now()""",
         (customer_id,)).fetchone()["n"]
     if future >= MAX_FUTURE_PER_CUSTOMER:
-        raise BookingError("Ya hay varias citas pendientes con ese número. Te ayuda una persona.")
+        raise BookingError(f"Ya hay {MAX_FUTURE_PER_CUSTOMER} citas pendientes con ese número. Para otra, cancela una o pide hablar con una persona.")
     check_slot(conn, service_id, start)
     item = service(conn, service_id)
     percent = discount_for(conn, customer_id, verified)
