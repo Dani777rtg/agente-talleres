@@ -15,6 +15,7 @@ repositorio Everything Claude Code.
 - No dedicar esfuerzo a manejar caídas del proveedor del modelo.
 - El cliente frecuente no me parecía un requisito fuerte; se dejó como configuración simple porque
   la prueba lo pide.
+- Poder editar clientes, servicios, precios, horarios y usuarios desde el panel.
 - Publicarlo unos días en mi servidor y que `CLAUDE.md` no se suba.
 
 ## Error que encontraron las pruebas

@@ -77,6 +77,8 @@ personas), descuento, identidad, permisos del panel, relevo a persona e intentos
 - **Sin ORM ni framework de agentes:** SQL directo y un ciclo de herramientas corto, para poder explicar y
   cambiar cada parte.
 
+El porqué de cada decisión está en [DECISIONES.md](DECISIONES.md).
+
 ## Límites conocidos
 
 - Un invitado web puede agendar con un número que no es suyo (no ve nada de esa persona). En producción
