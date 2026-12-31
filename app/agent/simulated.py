@@ -3,8 +3,11 @@
 Sirve para correr y probar todo sin llave. No pretende conversar como un modelo real.
 """
 import re
+import time
 import unicodedata
 from datetime import date, timedelta
+
+from app import config
 
 WEEKDAYS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
 
@@ -58,6 +61,7 @@ def find_service(text: str, services: dict[int, str]) -> int | None:
 
 class SimulatedModel:
     def chat(self, messages: list[dict], tools: list[dict]) -> dict:
+        time.sleep(int(config.get("SIM_LATENCY_MS", "0")) / 1000)  # pruebas de carga: imitar al modelo real
         last = messages[-1]
         if last["role"] == "tool":
             return {"content": last["content"], "tool_calls": []}

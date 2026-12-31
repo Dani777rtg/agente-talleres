@@ -83,8 +83,8 @@ El porqué de cada decisión está en [DECISIONES.md](DECISIONES.md).
 
 - Un invitado web puede agendar con un número que no es suyo (no ve nada de esa persona). En producción
   pediría verificar antes de agendar.
-- La llamada al modelo ocurre dentro de la transacción de la conversación: ordena los mensajes, pero con
-  mucho tráfico habría que moverla a una cola.
+- La llamada al modelo ya no retiene conexiones a la base, pero sí un hilo (200); con más tráfico haría
+  falta una cola. El orden de mensajes por conversación vive en memoria (un solo proceso).
 - Cada bot procesa sus mensajes de uno en uno.
 - No se manejan festivos, varios puestos ni recordatorios; al cancelar desde el panel no se avisa al cliente.
 - El límite de peticiones vive en memoria (un solo proceso).

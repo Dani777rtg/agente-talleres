@@ -65,6 +65,11 @@ class Turn:
         self.handed_off = False
         self.final = ""  # respuesta que escribe el código y corta el turno
 
+    def attach(self, conn) -> None:
+        """Sigue el mismo turno en una transacción nueva, con la conversación al día."""
+        self.conn = conn
+        self.conversation = conversations.get(conn, self.conversation["id"], lock=True)
+
     @property
     def verified(self) -> bool:
         return conversations.verified(self.conversation, booking.now(self.conn))

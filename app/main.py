@@ -2,6 +2,7 @@ import logging
 import threading
 from contextlib import asynccontextmanager
 
+import anyio.to_thread
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,6 +21,8 @@ STATIC = config.ROOT / "app" / "static"
 async def lifespan(app: FastAPI):
     if config.get("AUTO_MIGRATE", "1") == "1":
         migrate()
+    # Cada respuesta del modelo ocupa un hilo mientras espera; con los 40 de fábrica se forman colas.
+    anyio.to_thread.current_default_thread_limiter().total_tokens = int(config.get("WEB_THREADS", "200"))
     stop = threading.Event()
     telegram_bot.start(stop)
     yield

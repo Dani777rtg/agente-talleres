@@ -2,6 +2,8 @@
 import json
 import logging
 import re
+import threading
+import weakref
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -15,6 +17,29 @@ from app.services import booking, conversations
 log = logging.getLogger("agent")
 HUMAN_REQUEST = re.compile(r"(hablar|comunic\w*|pasar?me|atienda) .*(persona|asesor|humano|alguien)|^(asesor|humano|persona)$")
 ASKS_CONFIRM = re.compile(r"¿\s*(me\s+)?confirm(as|a)\s*\?", re.IGNORECASE)
+
+
+class _Lock:
+    def __init__(self):
+        self.lock = threading.Lock()
+
+    def __enter__(self):
+        self.lock.acquire()
+
+    def __exit__(self, *exc):
+        self.lock.release()
+
+
+_locks: "weakref.WeakValueDictionary[tuple, _Lock]" = weakref.WeakValueDictionary()
+_locks_guard = threading.Lock()
+
+
+def conversation_lock(workshop_id: int, conversation_id: int) -> _Lock:
+    with _locks_guard:
+        lock = _locks.get((workshop_id, conversation_id))
+        if lock is None:
+            _locks[(workshop_id, conversation_id)] = lock = _Lock()
+        return lock
 
 
 @dataclass
@@ -70,11 +95,15 @@ def invented_price(content: str, turn: Turn, tool_outputs: list[str]) -> bool:
     return bool(mentioned - allowed)
 
 
-def run_model(turn: Turn) -> str:
-    messages = [{"role": "system", "content": system_prompt(turn)}]
-    for m in conversations.history(turn.conn, turn.conversation["id"]):
-        messages.append({"role": "user" if m["sender"] == "customer" else "assistant", "content": m["content"]})
-    model, outputs = get_model(), []
+def run_model(workshop_id: int, conversation_id: int) -> Reply:
+    """La base solo se usa antes y después de llamar al modelo, nunca mientras responde:
+    así una respuesta lenta no deja sin conexiones a los demás clientes."""
+    with db.tenant(workshop_id) as conn:
+        turn = Turn(conn, conversation_id)
+        messages = [{"role": "system", "content": system_prompt(turn)}]
+        for m in conversations.history(conn, conversation_id):
+            messages.append({"role": "user" if m["sender"] == "customer" else "assistant", "content": m["content"]})
+    model, outputs, direct = get_model(), [], None
     for _ in range(4):
         answer = model.chat(messages, SPECS)
         if not answer["tool_calls"]:
@@ -89,12 +118,28 @@ def run_model(turn: Turn) -> str:
         messages.append({"role": "assistant", "content": answer["content"] or "", "tool_calls": [
             {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
             for c in answer["tool_calls"]]})
-        for call in answer["tool_calls"]:
-            output = turn.run(call["name"], call["arguments"])
-            outputs.append(output)
-            messages.append({"role": "tool", "tool_call_id": call["id"], "content": output})
+        with db.tenant(workshop_id) as conn:
+            turn.attach(conn)
+            for call in answer["tool_calls"]:
+                output = turn.run(call["name"], call["arguments"])
+                outputs.append(output)
+                messages.append({"role": "tool", "tool_call_id": call["id"], "content": output})
         if turn.buttons or turn.ask_contact or turn.handed_off or turn.final:
-            return output  # el resumen exacto lo escribe el código, no el modelo
+            direct = output  # el resumen exacto lo escribe el código, no el modelo
+            break
+
+    with db.tenant(workshop_id) as conn:
+        turn.attach(conn)
+        if turn.conversation["status"] == "human" and not turn.handed_off:
+            return Reply()  # una persona tomó la conversación mientras el modelo respondía
+        content = direct if direct is not None else final_text(turn, answer, outputs)
+        if content and not turn.buttons and turn.conversation["unknown_count"]:
+            conn.execute("UPDATE conversation SET unknown_count = 0 WHERE id = %s", (conversation_id,))
+        conversations.add_message(conn, conversation_id, "bot", content)
+    return Reply(content, turn.buttons, turn.ask_contact)
+
+
+def final_text(turn: Turn, answer: dict, outputs: list[str]) -> str:
     content = (answer["content"] or "").replace("**", "").strip()  # los chats no interpretan Markdown
     if ASKS_CONFIRM.search(content) and not turn.buttons:
         return texts.say(turn.w, "No alcancé a preparar la cita. ¿Me repites servicio, día, hora, nombre y celular?",
@@ -129,17 +174,13 @@ def handle_text(workshop_id: int, channel: str, external_id: str, text: str) -> 
             conversations.notify_staff(conn, conversation["id"], "Mensaje nuevo de un cliente que estás atendiendo.")
             return Reply()
     try:
-        with db.tenant(workshop_id) as conn:
-            turn = Turn(conn, conversation["id"])
-            if HUMAN_REQUEST.search(plain(text)):
-                reply = Reply(texts.handoff_question(turn.w), human_buttons())
-            else:
-                content = run_model(turn)
-                if content and not turn.buttons and turn.conversation["unknown_count"]:
-                    conn.execute("UPDATE conversation SET unknown_count = 0 WHERE id = %s", (conversation["id"],))
-                reply = Reply(content, turn.buttons, turn.ask_contact)
-            conversations.add_message(conn, conversation["id"], "bot", reply.text)
-        return reply
+        with conversation_lock(workshop_id, conversation["id"]):  # un mensaje a la vez por conversación
+            if not HUMAN_REQUEST.search(plain(text)):
+                return run_model(workshop_id, conversation["id"])
+            with db.tenant(workshop_id) as conn:
+                reply = Reply(texts.handoff_question(booking.workshop(conn)), human_buttons())
+                conversations.add_message(conn, conversation["id"], "bot", reply.text)
+            return reply
     except Exception:  # cualquier fallo termina en una persona, nunca en silencio
         log.exception("Fallo atendiendo la conversación %s", conversation["id"])
         with db.tenant(workshop_id) as conn:
