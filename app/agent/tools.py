@@ -83,7 +83,12 @@ class Turn:
                 + texts.schedule(booking.hours(self.conn)))
 
     def consultar_horarios_libres(self, servicio_id: int, fecha: str) -> str:
-        day = next_occurrence(date.fromisoformat(fecha), booking.now(self.conn).date())
+        today = booking.now(self.conn).date()
+        day = next_occurrence(date.fromisoformat(fecha), today)
+        if day < today:
+            return "Esa fecha ya pasó. " + texts.say(self.w, "¿Qué otro día te sirve?", "¿Qué otro día desea?")
+        if (day - today).days > booking.MAX_DAYS_AHEAD:
+            return f"Solo se agenda hasta {booking.MAX_DAYS_AHEAD} días adelante."
         slots = booking.available_slots(self.conn, int(servicio_id), day)
         name = booking.service(self.conn, int(servicio_id))["name"]
         if not slots:
@@ -103,7 +108,8 @@ class Turn:
             booking.check_slot(self.conn, item["id"], start)
         except booking.BookingError as error:
             # Que el modelo no cambie la hora por su cuenta: se avisa y el cliente elige.
-            self.final = f"{error} " + self.consultar_horarios_libres(item["id"], start.date().isoformat())
+            slots = self.consultar_horarios_libres(item["id"], start.date().isoformat())
+            self.final = slots if slots.startswith(str(error)) else f"{error} {slots}"
             return self.final
         customer_id = self.conversation["customer_id"] if self.verified else None
         if customer_id:

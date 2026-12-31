@@ -184,3 +184,30 @@ def test_hora_ocupada_se_avisa_y_no_se_cambia_sola():
         reply = turn.run("proponer_cita", {"servicio_id": 1, "fecha_hora": start.strftime("%Y-%m-%dT%H:%M"),
                                            "nombre": "Beto", "telefono": "3000000002"})
     assert turn.final == reply and "no está disponible" in reply and not turn.buttons
+
+
+def test_pregunta_confirmar_sin_boton_no_llega_al_cliente(monkeypatch):
+    from app.agent import core
+
+    class Imitator:
+        def chat(self, messages, tools):
+            return {"content": "Cambio de aceite, jueves. ¿Confirmas?", "tool_calls": []}
+
+    monkeypatch.setattr(core, "get_model", lambda: Imitator())
+    reply = core.handle_text(1, "web", "imitador", "agendame otra")
+    assert "¿Confirmas?" not in reply.text and not reply.buttons
+
+
+def test_fecha_pasada_y_muy_lejana_se_avisan():
+    from datetime import date, timedelta
+    from app import db
+    from app.agent.tools import Turn
+    from app.services import conversations
+
+    with db.tenant(1) as conn:
+        turn = Turn(conn, conversations.get_or_create(conn, "web", "fechas")["id"])
+        past = turn.run("consultar_horarios_libres",
+                        {"servicio_id": 1, "fecha": (date.today() - timedelta(days=3)).isoformat()})
+        far = turn.run("consultar_horarios_libres",
+                       {"servicio_id": 1, "fecha": (date.today() + timedelta(days=200)).isoformat()})
+    assert "ya pasó" in past and "60 días" in far

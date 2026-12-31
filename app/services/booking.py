@@ -73,6 +73,11 @@ def available_slots(conn, service_id: int, day: date, current: datetime | None =
 
 
 def check_slot(conn, service_id: int, start: datetime, current: datetime | None = None) -> None:
+    current = current or now(conn)
+    if start <= current:
+        raise BookingError("Esa fecha ya pasó.")
+    if start.date() > current.date() + timedelta(days=MAX_DAYS_AHEAD):
+        raise BookingError(f"Solo se agenda hasta {MAX_DAYS_AHEAD} días adelante.")
     if start not in available_slots(conn, service_id, start.date(), current):
         raise BookingError("Ese horario no está disponible.")
 
