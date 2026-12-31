@@ -157,3 +157,14 @@ def test_el_codigo_se_bloquea_tras_cinco_intentos(monkeypatch):
         assert not identity.check_code(conn, conv, code)
         identity.request_code(conn, conv, "3000000001")
     assert len(sent) == 1
+
+
+def test_una_fecha_con_ano_viejo_se_toma_como_la_proxima():
+    from datetime import date
+
+    from app.agent.tools import next_occurrence
+
+    today = date(2026, 12, 31)
+    assert next_occurrence(date(2026, 1, 4), today) == date(2027, 1, 4)
+    assert next_occurrence(date(2027, 1, 4), today) == date(2027, 1, 4)
+    assert next_occurrence(date(2026, 6, 1), today) == date(2026, 6, 1)  # pasada de verdad

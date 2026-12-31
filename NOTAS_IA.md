@@ -22,6 +22,9 @@ repositorio Everything Claude Code.
 
 Tras cinco códigos fallidos, el sistema volvía a enviar un código. Se corrigió antes de seguir.
 
+Al probar con el modelo real el 31 de diciembre, este buscaba las fechas de enero en 2026 y decía que no
+había cupo. Ahora el código corrige el año y el modelo recibe el calendario de los próximos días.
+
 ## Lo que quedó por fuera
 
 Llamadas, integración con WhatsApp, festivos, varios puestos por taller, recordatorios y cola para el

@@ -35,6 +35,24 @@ SPECS = [
 ]
 
 
+def next_occurrence(day: date, today: date) -> date:
+    """El modelo a veces escribe un año viejo ("4 de enero" dicho en diciembre).
+
+    Si la fecha ya pasó y el mismo día y mes cae dentro de lo que se puede
+    agendar, se toma esa. La corrección la hace el código, no el modelo.
+    """
+    if day >= today:
+        return day
+    for year in (today.year, today.year + 1):
+        try:
+            candidate = day.replace(year=year)
+        except ValueError:  # 29 de febrero
+            continue
+        if 0 <= (candidate - today).days <= booking.MAX_DAYS_AHEAD:
+            return candidate
+    return day
+
+
 class Turn:
     """Lo que las herramientas pueden tocar en un mensaje: un taller y una conversación."""
 
@@ -64,7 +82,7 @@ class Turn:
                 + texts.schedule(booking.hours(self.conn)))
 
     def consultar_horarios_libres(self, servicio_id: int, fecha: str) -> str:
-        day = date.fromisoformat(fecha)
+        day = next_occurrence(date.fromisoformat(fecha), booking.now(self.conn).date())
         slots = booking.available_slots(self.conn, int(servicio_id), day)
         name = booking.service(self.conn, int(servicio_id))["name"]
         if not slots:
@@ -78,6 +96,7 @@ class Turn:
     def proponer_cita(self, servicio_id: int, fecha_hora: str, nombre: str = "", telefono: str = "") -> str:
         item = booking.service(self.conn, int(servicio_id))
         start = datetime.fromisoformat(fecha_hora)
+        start = datetime.combine(next_occurrence(start.date(), booking.now(self.conn).date()), start.timetz())
         start = start.replace(tzinfo=start.tzinfo or ZoneInfo(self.w["timezone"]))
         booking.check_slot(self.conn, item["id"], start)
         customer_id = self.conversation["customer_id"] if self.verified else None

@@ -3,7 +3,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app import db
 from app.agent import texts
@@ -27,9 +27,12 @@ def system_prompt(turn: Turn) -> str:
     w, conn = turn.w, turn.conn
     current = booking.now(conn)
     identified = "Sí" if turn.verified else "No"
+    upcoming = ", ".join(f"{texts.DAYS[d.weekday()]} {d:%Y-%m-%d}"
+                         for d in (current.date() + timedelta(days=n) for n in range(1, 15)))
     return f"""Eres el asistente por chat de {w['name']}. Estilo: {w['style']}
 A los trabajos les dices "{w['service_word']}" y a las piezas "{w['part_word']}".
 HOY: {current:%Y-%m-%d} ({texts.DAYS[current.weekday()]}), son las {current:%H:%M}.
+PRÓXIMOS DÍAS (usa estas fechas, con su año): {upcoming}
 SALUDO: {w['greeting']}
 CLIENTE IDENTIFICADO: {identified}
 
