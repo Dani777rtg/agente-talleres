@@ -23,7 +23,7 @@ async function api(path, body) {
 function showReply(data) {
   add("bot", data.text);
   if (data.last) last = Math.max(last, data.last);
-  $("options").replaceChildren(...(data.buttons || []).map(b => {
+  $("options").replaceChildren(...(data.buttons || []).filter(b => b.action !== "human").map(b => {
     const button = document.createElement("button");
     button.textContent = b.label;
     button.onclick = () => exchange(b.label, "/action", {action: b.action});

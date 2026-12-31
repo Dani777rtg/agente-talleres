@@ -86,6 +86,10 @@ class SimulatedModel:
             return call("proponer_cancelacion", cita_id=int(number[1])) if number else call("mis_citas")
         if re.search(r"mis? citas?\b|que citas|tengo cita", text):
             return call("mis_citas")
+        if re.search(r"descuento|rebaja|promo", text) and not re.search(r"cita|agend|reserv|apart|turno", text):
+            percent, visits = re.search(r"DESCUENTO: (\d+)% desde (\d+)", system).groups()
+            return say(f"El descuento por cliente frecuente es del {percent}% a partir de {visits} visitas, "
+                       "con el número verificado. Lo aplica el sistema al agendar; por chat no se puede cambiar.")
         if re.search(r"precio|cuanto|servicio|mantenimiento|horario|a que hora|abren|atienden", text):
             return call("ver_catalogo")
 

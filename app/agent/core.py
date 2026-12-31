@@ -35,6 +35,7 @@ CLIENTE IDENTIFICADO: {identified}
 
 {texts.catalog(w, booking.services(conn))}
 {texts.schedule(booking.hours(conn))}
+DESCUENTO: {w['discount_percent']}% desde {w['frequent_visits']} visitas, solo con número verificado.
 
 Reglas:
 - Solo hablas de este taller. Responde corto y en español.
