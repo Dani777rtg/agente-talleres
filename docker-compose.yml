@@ -1,0 +1,36 @@
+name: agente-talleres
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-postgres}
+    volumes: [datos:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+    mem_limit: 256m
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      args:
+        INSTALAR_VOZ: ${INSTALAR_VOZ:-0}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-postgres}
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    volumes: [modelos:/home/app/.cache]
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 900m
+    restart: unless-stopped
+
+volumes:
+  datos:
+  modelos:

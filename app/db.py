@@ -12,7 +12,7 @@ _pools: dict[str, ConnectionPool] = {}
 def _pool(role: str) -> ConnectionPool:
     if role not in _pools:
         _pools[role] = ConnectionPool(
-            config.db_url(role), min_size=1, max_size=8, open=True,
+            config.db_url(role), min_size=1, max_size=20, open=True,
             kwargs={"row_factory": dict_row, "autocommit": True},
         )
     return _pools[role]
