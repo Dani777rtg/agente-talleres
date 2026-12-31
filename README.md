@@ -30,7 +30,8 @@ palabras clave. Otro proveedor compatible con OpenAI: `LLM_BASE_URL` y `LLM_MODE
 panel con su usuario, copia `/vincular <código>` y lo envía al bot (en privado o en su grupo).
 Responder a un aviso le escribe al cliente; `/cerrar` en respuesta devuelve la conversación al agente.
 
-**Notas de voz:** `INSTALAR_VOZ=1` y `WHISPER_MODEL=base`.
+**Notas de voz:** poner `DEEPGRAM_API_KEY` en `.env`. Sin llave, el bot pide escribir el mensaje.
+El audio se envía a Deepgram para transcribirlo.
 
 ## Pruebas
 

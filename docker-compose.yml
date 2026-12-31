@@ -13,10 +13,7 @@ services:
     restart: unless-stopped
 
   app:
-    build:
-      context: .
-      args:
-        INSTALAR_VOZ: ${INSTALAR_VOZ:-0}
+    build: .
     env_file:
       - path: .env
         required: false
@@ -25,7 +22,6 @@ services:
       DB_PORT: "5432"
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-postgres}
     ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
-    volumes: [modelos:/home/app/.cache]
     depends_on:
       db: {condition: service_healthy}
     mem_limit: ${APP_MEMORY:-900m}
@@ -33,4 +29,3 @@ services:
 
 volumes:
   datos:
-  modelos:

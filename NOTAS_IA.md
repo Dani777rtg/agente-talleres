@@ -11,7 +11,7 @@ repositorio Everything Claude Code.
 - Identidad por número: la IA propuso dejar la web sin verificación o sin consultar citas; pedí el
   código por Telegram.
 - El personal atiende desde el mismo Telegram, y hay un botón para pedir una persona.
-- Entender notas de voz, sin llamadas.
+- Entender notas de voz, sin llamadas. La IA usó Whisper en el servidor; lo cambié por Deepgram.
 - No dedicar esfuerzo a manejar caídas del proveedor del modelo.
 - El cliente frecuente no me parecía un requisito fuerte; se dejó como configuración simple porque
   la prueba lo pide.
