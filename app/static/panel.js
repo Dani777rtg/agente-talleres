@@ -161,7 +161,7 @@ $("shop").onchange = () => loadShop();
 
 $("login").onsubmit = async event => {
   event.preventDefault();
-  try { await api("/login", {username: $("user").value, password: $("pass").value}); $("pass").value = ""; load(); }
+  try { await api("/login", {username: $("user").value, password: $("pass").value}); $("pass").value = ""; $("error").textContent = ""; load(); }
   catch (error) { $("error").textContent = error.message; }
 };
 $("logout").onclick = async () => { await api("/logout", {}); open = null; managing = false; $("detail").hidden = true; show(false); };
