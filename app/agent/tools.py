@@ -63,6 +63,7 @@ class Turn:
         self.buttons: list[tuple[str, str]] = []
         self.ask_contact = False
         self.handed_off = False
+        self.final = ""  # respuesta que escribe el código y corta el turno
 
     @property
     def verified(self) -> bool:
@@ -98,7 +99,12 @@ class Turn:
         start = datetime.fromisoformat(fecha_hora)
         start = datetime.combine(next_occurrence(start.date(), booking.now(self.conn).date()), start.timetz())
         start = start.replace(tzinfo=start.tzinfo or ZoneInfo(self.w["timezone"]))
-        booking.check_slot(self.conn, item["id"], start)
+        try:
+            booking.check_slot(self.conn, item["id"], start)
+        except booking.BookingError as error:
+            # Que el modelo no cambie la hora por su cuenta: se avisa y el cliente elige.
+            self.final = f"{error} " + self.consultar_horarios_libres(item["id"], start.date().isoformat())
+            return self.final
         customer_id = self.conversation["customer_id"] if self.verified else None
         if customer_id:
             nombre = self.conn.execute("SELECT name FROM customer WHERE id = %s",

@@ -168,3 +168,19 @@ def test_una_fecha_con_ano_viejo_se_toma_como_la_proxima():
     assert next_occurrence(date(2026, 1, 4), today) == date(2027, 1, 4)
     assert next_occurrence(date(2027, 1, 4), today) == date(2027, 1, 4)
     assert next_occurrence(date(2026, 6, 1), today) == date(2026, 6, 1)  # pasada de verdad
+
+
+def test_hora_ocupada_se_avisa_y_no_se_cambia_sola():
+    from app import db
+    from app.agent.tools import Turn
+    from app.services import booking, conversations
+    from tests.helpers import customer_id, next_slot
+
+    start = next_slot(1)
+    with db.tenant(1) as conn:
+        booking.book(conn, customer_id=customer_id(1, "Ana Prueba"), contact_name="Ana", service_id=1,
+                     start=start, idempotency_key="ocupada", verified=False)
+        turn = Turn(conn, conversations.get_or_create(conn, "web", "z")["id"])
+        reply = turn.run("proponer_cita", {"servicio_id": 1, "fecha_hora": start.strftime("%Y-%m-%dT%H:%M"),
+                                           "nombre": "Beto", "telefono": "3000000002"})
+    assert turn.final == reply and "no está disponible" in reply and not turn.buttons
